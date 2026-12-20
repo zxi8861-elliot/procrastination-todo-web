@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拖延症清单 — 写给拖延症的极简本地待办与植物日历</title>
+    <meta
+      name="description"
+      content="拖延症清单是一款纯本地、无打扰的个人待办与日程软件。支持 macOS、Windows 与手机 PWA，内置飞书级富文本笔记、365 天手绘水彩植物日历与童话白噪音专注室。"
+    />
+    <link rel="icon" type="image/png" href="./assets/logo.png" />
+    <style>
+      :root {
+        --paper: #f9f8f4;
+        --paper-deep: #f2f0ea;
+        --ink: #141413;
+        --ink-2: #55544e;
+        --ink-3: #8c8a82;
+        --rule: rgba(20, 20, 19, 0.11);
+        --rule-strong: rgba(20, 20, 19, 0.22);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .serif {
+        font-family: "Songti SC", "STSong", "Noto Serif SC", "Baskerville", "Georgia", serif;
+      }
+
+      .editorial {
+        font-family: "Baskerville", "Georgia", "Times New Roman", serif;
+        font-style: italic;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 28px;
+      }
+
+      /* Top Masthead */
+      header {
+        padding: 26px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .masthead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--ink);
+      }
+
+      .brand img {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+      }
+
+      .brand span {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        font-size: 13.5px;
+      }
+
+      .nav a {
+        color: var(--ink-2);
+        text-decoration: none;
+        transition: color 0.15s ease;
+      }
+
+      .nav a:hover {
+        color: var(--ink);
+      }
+
+      /* Asymmetric Editorial Hero */
+      .hero {
+        padding: 80px 0 72px;
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        align-items: end;
+        gap: 48px;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .hero-note {
+        font-size: 13px;
+        color: var(--ink-3);
+        margin-bottom: 18px;
+      }
+
+      .hero h1 {
+        font-size: clamp(32px, 4.4vw, 48px);
+        line-height: 1.22;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin-bottom: 20px;
+      }
+
+      .hero p {
+        font-size: 15.5px;
+        color: var(--ink-2);
+        max-width: 460px;
+        margin-bottom: 32px;
+      }
+
+      .hero-cta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .dl-btn {
+        display: inline-flex;
+        align-items: center;
+        height: 42px;
+        padding: 0 24px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--paper);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: opacity 0.15s ease;
+      }
+
+      .dl-btn:hover {
+        opacity: 0.86;
+      }
+
+      .text-link {
+        font-size: 13.5px;
+        color: var(--ink-2);
+        text-decoration: none;
+        border-bottom: 1px solid var(--rule-strong);
+        padding-bottom: 2px;
+        transition: color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .text-link:hover {
+        color: var(--ink);
+        border-color: var(--ink);
+      }
+
+      /* Hero Right: Botanical Specimen Sill (zero boxes, pure editorial illustration) */
+      .hero-visual {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .hero-plants {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding: 0 8px;
+      }
+
+      .hero-plants img {
+        width: 31%;
+        height: auto;
+        display: block;
+        transition: transform 0.35s ease;
+      }
+
+      .hero-plants img:nth-child(2) {
+        width: 38%;
+      }
+
+      .hero-plants img:hover {
+        transform: translateY(-6px);
+      }
+
+      .hero-sill {
+        height: 1px;
+        background: var(--rule-strong);
+        margin-top: 2px;
+      }
+
+      .hero-caption {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 10px;
+        font-size: 11.5px;
+        color: var(--ink-3);
+      }
+
+      /* Editorial Chapter Rows (Hairline separated, zero cookie-cutter cards) */
+      .chapters {
+        padding: 20px 0;
+      }
+
+      .chapter {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        gap: 28px;
+        padding: 44px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .chapter-no {
+        font-size: 13px;
+        color: var(--ink-3);
+        padding-top: 4px;
+      }
+
+      .chapter h2 {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        margin-bottom: 10px;
+      }
+
+      .chapter p {
+        font-size: 14.5px;
+        color: var(--ink-2);
+        max-width: 600px;
+      }
+
+      /* Plant Strip inside Chapter 02 */
+      .specimen-strip {
+        margin-top: 28px;
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        align-items: end;
+        gap: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .specimen-strip img {
+        width: 100%;
+        max-width: 104px;
+        margin: 0 auto;
+        display: block;
+        transition: transform 0.25s ease;
+      }
+
+      .specimen-strip img:hover {
+        transform: translateY(-5px);
+      }
+
+      /* Storybook Soundscapes Strip inside Chapter 03 */
+      .sound-strip {
+        margin-top: 24px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+      }
+
+      .sound-tile {
+        position: relative;
+        height: 128px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--paper-deep);
+        display: flex;
+        align-items: flex-end;
+        padding: 10px 12px;
+      }
+
+      .sound-tile img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.45s ease;
+      }
+
+      .sound-tile:hover img {
+        transform: scale(1.07);
+      }
+
+      .sound-tile::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(249, 248, 244, 0.94) 8%, rgba(249, 248, 244, 0.45) 45%, transparent 72%);
+      }
+
+      .sound-label {
+        position: relative;
+        z-index: 2;
+        font-size: 12.5px;
+        font-weight: 550;
+        line-height: 1.25;
+      }
+
+      .sound-label small {
+        display: block;
+        font-size: 10.5px;
+        font-weight: 400;
+        color: var(--ink-3);
+      }
+
+      /* Clean Download Index Table */
+      .downloads {
+        padding: 64px 0 72px;
+      }
+
+      .downloads-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+
+      .downloads-head h2 {
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+      }
+
+      .version-note {
+        font-size: 13px;
+        color: var(--ink-3);
+      }
+
+      .dl-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 20px 0;
+        border-top: 1px solid var(--rule);
+      }
+
+      .dl-row:last-of-type {
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .dl-title {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .dl-desc {
+        font-size: 13px;
+        color: var(--ink-2);
+        margin-top: 2px;
+      }
+
+      .dl-actions {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-shrink: 0;
+      }
+
+      .dl-pill {
+        display: inline-flex;
+        align-items: center;
+        height: 34px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid var(--rule-strong);
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .dl-pill:hover,
+      .dl-pill.primary {
+        background: var(--ink);
+        color: var(--paper);
+        border-color: var(--ink);
+      }
+
+      .dl-pill.primary:hover {
+        opacity: 0.85;
+      }
+
+      footer {
+        padding: 28px 0 44px;
+        border-top: 1px solid var(--rule);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12.5px;
+        color: var(--ink-3);
+      }
+
+      footer a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+
+      footer a:hover {
+        color: var(--ink);
+      }
+
+      @media (max-width: 780px) {
+        .hero {
+          grid-template-columns: 1fr;
+          padding: 48px 0 44px;
+          gap: 36px;
+        }
+        .chapter {
+          grid-template-columns: 1fr;
+          gap: 10px;
+          padding: 32px 0;
+        }
+        .specimen-strip {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .sound-strip {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .dl-row {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .nav {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap masthead">
+        <a href="#" class="brand">
+          <img src="./assets/logo.png" alt="拖延症清单" />
+          <span>拖延症清单</span>
+        </a>
+        <nav class="nav">
+          <a href="#craft">设计哲学</a>
+          <a href="#botanical">植物窗台</a>
+          <a href="#focus">白噪音</a>
+          <a href="#download">下载</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- Asymmetric Editorial Hero -->
+      <section class="hero">
+        <div>
+          <div class="hero-note editorial">A quiet, local-first desk companion.</div>
+          <h1 class="serif">把待办写得像文档，<br />把日子养出一点绿意。</h1>
+          <p>
+            没有催命红点，没有臃肿功能。拖延症清单把飞书级笔记、周月年日程、手绘水彩植物和童话白噪音收进一个安静的本地客户端里，支持 macOS、Windows 与手机端多端同步。
+          </p>
+          <div class="hero-cta">
+            <a id="hero-primary-dl" href="#download" class="dl-btn">
+              <span id="hero-dl-label">下载桌面客户端</span>
+            </a>
+            <a href="./app/" class="text-link">直接打开手机 / 网页版</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-plants">
+            <img src="./assets/plants/plum.png" alt="寒梅盆景" />
+            <img src="./assets/plants/ginkgo.png" alt="暖秋银杏" />
+            <img src="./assets/plants/camellia.png" alt="冬日山茶" />
+          </div>
+          <div class="hero-sill"></div>
+          <div class="hero-caption">
+            <span>Fig. 01 — 完成一件小事，浇灌今日一盆</span>
+            <span class="editorial">Edition 2026</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editorial Feature Chapters -->
+      <section id="craft" class="chapters">
+        <article class="chapter">
+          <div class="chapter-no editorial">01 / Writing</div>
+          <div>
+            <h2>像写飞书文档一样写待办</h2>
+            <p>
+              回车即建任务，右侧直接展开纯净的 Markdown 富文本画布。支持斜杠 / 命令、悬停 + 号块菜单、多图粘贴拖拽、文字标色与框选建子任务；随手写乱的草稿，点一下「整理正文」即可拆解成清晰的勾选清单或子任务树。
+            </p>
+          </div>
+        </article>
+
+        <article id="botanical" class="chapter">
+          <div class="chapter-no editorial">02 / Calendar</div>
+          <div>
+            <h2>周、月、年统一日历，与 15 种水彩植物</h2>
+            <p>
+              日程与植物共用同一套日历面板，支持农历节气、跨天周期日程，以及飞书 / Google / Mac 系统日历一键汇总。每完成一项待办或专注，当天的手绘水彩植物便会破格生长，周末还能导出成一张窗台明信片。
+            </p>
+            <div class="specimen-strip">
+              <img src="./assets/plants/monstera.png" alt="龟背竹" />
+              <img src="./assets/plants/pine.png" alt="五针松" />
+              <img src="./assets/plants/lavender.png" alt="薰衣草" />
+              <img src="./assets/plants/maple.png" alt="红叶鸡爪槭" />
+              <img src="./assets/plants/lily.png" alt="铃兰" />
+              <img src="./assets/plants/ginkgo.png" alt="暖秋银杏" />
+            </div>
+          </div>
+        </article>
+
+        <article id="focus" class="chapter">
+          <div class="chapter-no editorial">03 / Focus</div>
+          <div>
+            <h2>五种童话白噪音，静默陪伴专注</h2>
+            <p>
+              内置离线合成引擎，细雨窗台、森林微风、壁炉暖火、安静书房与深夜海浪均可在后台稳定播放，并与专注倒计时自动联动。支持关联任意待办任务，专注结束自动记录并浇灌今日植物。
+            </p>
+            <div class="sound-strip">
+              <div class="sound-tile">
+                <img src="./assets/sounds/rain.png" alt="细雨窗台" />
+                <div class="sound-label">细雨窗台<small class="editorial">Rainy Sill</small></div>
+              </div>
+              <div class="sound-tile">
+                <img src="./assets/sounds/forest.png" alt="森林微风" />
+                <div class="sound-label">森林微风<small class="editorial">Forest Breeze</small></div>
+              </div>
+              <div class="sound-tile">
+                <img src="./assets/sounds/fireplace.png" alt="壁炉暖火" />
+                <div class="sound-label">壁炉暖火<small class="editorial">Warm Hearth</small></div>
+              </div>
+              <div class="sound-tile">
+                <img src="./assets/sounds/cafe.png" alt="安静书房" />
+                <div class="sound-label">安静书房<small class="editorial">Quiet Study</small></div>
+              </div>
+              <div class="sound-tile">
+                <img src="./assets/sounds/ocean.png" alt="深夜海浪" />
+                <div class="sound-label">深夜海浪<small class="editorial">Night Tide</small></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="chapter">
+          <div class="chapter-no editorial">04 / Sync</div>
+          <div>
+            <h2>本地优先，也支持邮箱多端同步</h2>
+            <p>
+              默认所有数据都保存在你电脑本机固定目录，覆盖升级绝不丢数据、无任何统计追踪。需要手机与电脑互通时，随时通过邮箱登录开启双向云同步，iPhone 与 Android 均可作为 PWA 桌面应用直接安装使用。
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Clean Hairline Download Table -->
+      <section id="download" class="downloads">
+        <div class="downloads-head">
+          <h2>下载客户端</h2>
+          <span id="version-badge" class="version-note">v0.1.0 · 永久免费开源</span>
+        </div>
+
+        <div class="dl-row">
+          <div>
+            <div class="dl-title">macOS · Apple Silicon (M1 – M4)</div>
+            <div class="dl-desc">原生 arm64 客户端，支持顶部菜单栏常驻与 Mac 系统日历一键同步</div>
+          </div>
+          <div class="dl-actions">
+            <a id="dl-mac-arm-dmg" href="https://github.com/zxi8861-elliot/procrastination-todo-web/releases/latest" target="_blank" rel="noreferrer" class="dl-pill primary">下载 .dmg</a>
+            <a id="dl-mac-arm-zip" href="https://github.com/zxi8861-elliot/procrastination-todo-web/releases/latest" target="_blank" rel="noreferrer" class="dl-pill">.zip</a>
+          </div>
+        </div>
+
+        <div class="dl-row">
+          <div>
+            <div class="dl-title">macOS · Intel</div>
+            <div class="dl-desc">适用于 Intel 芯片 Mac 电脑</div>
+          </div>
+          <div class="dl-actions">
+            <a id="dl-mac-x64-dmg" href="https://github.com/zxi8861-elliot/procrastination-todo-web/releases/latest" target="_blank" rel="noreferrer" class="dl-pill">下载 .dmg</a>
+            <a id="dl-mac-x64-zip" href="https://github.com/zxi8861-elliot/procrastination-todo-web/releases/latest" target="_blank" rel="noreferrer" class="dl-pill">.zip</a>
+          </div>
+        </div>
+
+        <div class="dl-row">
+          <div>
+            <div class="dl-title">Windows 10 / 11 (64 位)</div>
+            <div class="dl-desc">提供标准安装程序与绿色便携版，支持系统托盘驻留</div>
+          </div>
+          <div class="dl-actions">
+            <a id="dl-win-exe" href="https://github.com/zxi8861-elliot/procrastination-todo-web/releases/latest" target="_blank" rel="noreferrer" class="dl-pill">下载 .exe</a>
+          </div>
+        </div>
+
+        <div class="dl-row">
+          <div>
+            <div class="dl-title">iOS / Android · 手机网页版 (PWA)</div>
+            <div class="dl-desc">无需应用商店，浏览器打开后「添加到主屏幕」，登录同一邮箱自动与电脑双向同步</div>
+          </div>
+          <div class="dl-actions">
+            <a href="./app/" class="dl-pill primary">立即打开手机版</a>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>拖延症清单 · Local-first, zero telemetry.</span>
+        <div style="display: flex; gap: 20px">
+          <a href="./app/">网页版 / PWA</a>
+          <a href="https://github.com/zxi8861-elliot/procrastination-todo-web/releases" target="_blank" rel="noreferrer">全部安装包</a>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        const ua = navigator.userAgent || '';
+        const isWin = /Windows/i.test(ua);
+        const isMac = /Macintosh|Mac OS X/i.test(ua);
+
+        const lbl = document.getElementById('hero-dl-label');
+        if (lbl) {
+          if (isWin) lbl.textContent = '下载 Windows 客户端';
+          else if (isMac) lbl.textContent = '下载 macOS 客户端';
+        }
+
+        fetch('https://api.github.com/repos/zxi8861-elliot/procrastination-todo-web/releases/latest', {
+          headers: { Accept: 'application/vnd.github+json' },
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((rel) => {
+            if (!rel || !Array.isArray(rel.assets)) return;
+            const ver = rel.tag_name || '';
+            const badge = document.getElementById('version-badge');
+            if (badge && ver) badge.textContent = `${ver} · 最新正式版`;
+
+            const pick = (re) => rel.assets.find((a) => re.test(a.name))?.browser_download_url;
+            const armDmg = pick(/arm64\.dmg$/i);
+            const armZip = pick(/arm64\.zip$/i);
+            const x64Dmg = pick(/x64\.dmg$/i);
+            const x64Zip = pick(/x64\.zip$/i);
+            const winExe = pick(/win-x64\.exe$/i) || pick(/\.exe$/i);
+
+            if (armDmg) document.getElementById('dl-mac-arm-dmg').href = armDmg;
+            if (armZip) document.getElementById('dl-mac-arm-zip').href = armZip;
+            if (x64Dmg) document.getElementById('dl-mac-x64-dmg').href = x64Dmg;
+            if (x64Zip) document.getElementById('dl-mac-x64-zip').href = x64Zip;
+            if (winExe) document.getElementById('dl-win-exe').href = winExe;
+
+            const heroBtn = document.getElementById('hero-primary-dl');
+            if (heroBtn) {
+              if (isWin && winExe) heroBtn.href = winExe;
+              else if (isMac && armDmg) heroBtn.href = armDmg;
+            }
+          })
+          .catch(() => {});
+      })();
+    </script>
+  </body>
+</html>
